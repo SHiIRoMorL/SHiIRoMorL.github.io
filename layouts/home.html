@@ -1,30 +1,43 @@
 {{ define "main" }}
-    {{ $home := .Site.Data.library.home }}
-    <h1 class="visually-hidden">{{ .Site.Title }}</h1>
-    <div class="home-gallery" aria-label="个人收藏室">
-        <section class="welcome-card {{ if not $home.image }}is-placeholder{{ end }}">
-            {{ with $home.image }}
-                {{ partial "library/cover.html" (dict "image" . "class" "welcome-image") }}
-            {{ else }}
-                <div class="welcome-scenery" aria-hidden="true"><span class="scenery-orbit"></span><span class="scenery-horizon"></span></div>
-            {{ end }}
-            <div class="welcome-copy">
-                <p class="welcome-title">{{ .Site.Title }}</p>
-                <p class="welcome-subtitle">{{ $home.subtitle }}</p>
-            </div>
-        </section>
-        {{ range .Site.Data.library.portals }}
-            {{ $page := $.Site.GetPage .page }}
-            <a class="portal-card portal--{{ .key }}" href="{{ $page.RelPermalink }}">
-                <div class="portal-art {{ if not .image }}is-placeholder{{ end }}">
-                    {{ with .image }}
-                        {{ partial "library/cover.html" (dict "image" . "class" "portal-image") }}
-                    {{ else }}
-                        <span class="portal-symbol" aria-hidden="true">{{ partial "library/icon.html" .icon }}</span>
-                    {{ end }}
-                </div>
-                <div class="portal-copy"><h2>{{ .title }}</h2><p>{{ .description }}</p></div>
-            </a>
-        {{ end }}
+{{ $home := .Site.Data.library.home }}
+<section class="archive-home" aria-labelledby="archive-title">
+    <div class="archive-heading">
+        <p class="archive-kicker">PERSONAL ARCHIVE</p>
+        <h1 id="archive-title">留存所爱<span>随时归来。</span></h1>
+        <p class="archive-intro">{{ $home.subtitle }}</p>
     </div>
+    <figure class="archive-visual">
+        {{ with $home.image }}
+            {{ $url := . | relURL }}
+            {{ with resources.Get . }}{{ $url = .RelPermalink }}{{ end }}
+            <img src="{{ $url }}" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
+        {{ else }}
+            {{ range slice "day" "night" }}
+                {{ $original := resources.Get (printf "img/archive-%s.png" .) }}
+                {{ $large := $original.Resize "1536x webp q82" }}
+                {{ $small := $original.Resize "800x webp q80" }}
+                <img class="archive-{{ . }}" src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} 800w, {{ $large.RelPermalink }} 1536w" sizes="100vw" width="1536" height="1024" alt="" decoding="async">
+            {{ end }}
+        {{ end }}
+        <figcaption><span>{{ .Site.Title }}</span><a href="{{ "about/" | relURL }}" aria-label="关于我">↗</a></figcaption>
+    </figure>
+    <nav class="archive-directory" aria-label="个人资料库">
+        {{ range .Site.Data.library.portals }}
+        {{ $portal := . }}
+        {{ $page := $.Site.GetPage .page }}
+        {{ with $page }}
+        <a class="archive-entry" href="{{ .RelPermalink }}">
+            {{ if $portal.image }}
+            {{ partial "library/cover.html" (dict "image" $portal.image "class" "archive-entry-thumbnail") }}
+            {{ else }}
+            <span class="archive-entry-icon" aria-hidden="true">{{ partial "library/icon.html" (default "folder" $portal.icon) }}</span>
+            {{ end }}
+            <span class="archive-entry-copy"><strong>{{ $portal.title }}</strong><span>{{ $portal.description }}</span></span>
+            <span class="archive-entry-arrow" aria-hidden="true">↗</span>
+        </a>
+        {{ end }}
+        {{ end }}
+    </nav>
+    <div class="archive-footnote"><span>文件、片段，以及偶尔的远行。</span><a href="{{ "games/" | relURL }}">游戏记录 ↗</a></div>
+</section>
 {{ end }}
