@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="{{ .Site.LanguageCode }}" data-scheme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="{{ .Description | default .Site.Params.mysite.description }}">
+    <title>白狐文库 · {{ .Site.Title }}</title>
+    <link rel="canonical" href="{{ .Permalink }}">
+    {{ range .AlternativeOutputFormats }}
+        <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .RelPermalink }}">
+    {{ end }}
+    {{ partial "library/color-scheme.html" . }}
+    {{ $library := .Site.Data.library }}
+    {{ $profile := $library.profile | default dict }}
+    {{ $owner := $profile.owner | default .Site.Params.mysite.owner }}
+    {{ $signature := .Site.Params.sidebar.subtitle }}
+    {{ if isset $profile "signature" }}{{ $signature = $profile.signature }}{{ end }}
+    {{ $avatar := $profile.avatar | default .Site.Params.sidebar.avatar }}
+    {{ $avatarURL := $avatar | relURL }}
+    {{ with resources.Get $avatar }}{{ $avatarURL = .RelPermalink }}{{ end }}
+    <link rel="icon" href="{{ $avatarURL }}">
+    {{ $style := resources.Get "desk/desktop.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+    {{ $script := resources.Get "desk/desktop.js" | js.Build (dict "minify" hugo.IsProduction "target" "es2022") | fingerprint }}
+    <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+</head>
+<body class="quiet">
+<svg class="symbols" aria-hidden="true">
+<symbol id="fox" viewBox="0 0 46 44"><path d="M2 2Q12 6 17 13Q23 11 29 13Q36 5 44 2L40 25Q36 35 23 41Q9 33 6 24Z" fill="currentColor" stroke="none"/><path d="M11 22l7 3m17-3-7 3m-7 8h4" stroke="var(--bg)" stroke-width="2.6"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9 9 0 1 1-11-11 9 9 0 0 0 11 11Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="tags" viewBox="0 0 24 24"><path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="8" r="1"/></symbol>
+<symbol id="deskicon" viewBox="0 0 24 24"><path d="M3 12h18v3H3zm2 3v6m14-6v6M6 12V7l3-3m-1 1 3-2 2 2-2 3zM15 12V8h4v4"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 4h6v6H3zM15 4h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="M6 3v18l14-9z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.5"/></symbol>
+</svg>
+<div id="edge" aria-hidden="true"></div>
+<button id="handle" aria-label="打开侧栏" aria-expanded="false" aria-controls="drawer"><svg><use href="#fox"/></svg><svg viewBox="0 0 16 16"><path d="M5 3l5 5-5 5"/></svg></button>
+<aside id="drawer" aria-label="文库侧栏" inert>
+<div class="identity"><svg><use href="#fox"/></svg><div><strong>白狐文库</strong><small>{{ .Site.Title }}</small></div>
+<button id="dismiss" aria-label="收起侧栏"><svg><use href="#cross"/></svg></button></div>
+<nav id="modes" aria-label="视图"><a href="#desk" id="toDesk"><svg><use href="#deskicon"/></svg>书桌</a><a id="all" href="#directory"><svg><use href="#grid"/></svg>目录</a></nav>
+<nav id="quick" aria-label="常用栏目"></nav>
+<a id="mini" href="#music" hidden><i></i><span></span></a>
+<div id="options">
+<button id="theme"><svg><use href="#moon"/></svg><span>切换夜景</span></button>
+<button id="labels" aria-pressed="false"><svg><use href="#tags"/></svg><span>常显标签</span><i></i></button>
+<button id="fullscreen"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span>进入全屏</span></button>
+</div>
+<div class="signature"><a href="#about" aria-label="关于我"><img src="{{ $avatarURL }}" alt=""><span>{{ $owner }}</span></a><time></time></div>
+</aside>
+<main>
+<nav class="table" data-images="{{ "desk/" | relURL }}" aria-label="书桌上的物品">
+<div class="room">
+  <button class="lamp" aria-label="切换夜景"><span>切换夜景</span></button>
+  <a class="pull" href="#directory" aria-label="拉开抽屉，查看目录"><span>文库目录</span></a>
+</div>
+<svg class="wire" aria-hidden="true"><path id="cord"/><use href="#cord"/></svg>
+<a href="#files" class="folder"><span>文件柜</span></a>
+<a href="#bookmarks" class="cards"><span>收藏夹</span></a>
+<a href="#notes" class="book"><span>笔记与博客</span></a>
+<a href="#music" class="tape"><span>音乐收藏</span></a>
+<a href="#music" class="phones" aria-label="耳机 · 音乐收藏"><span>音乐收藏</span></a>
+<a href="#tools" class="tin"><span>小工具</span></a>
+<a href="#games" class="game"><span>游戏记录</span></a>
+</nav>
+<section id="search" hidden aria-label="文库目录">
+<div class="indexHead"><h2>文库目录</h2><a class="back" href="#desk"><svg><use href="#deskicon"/></svg>书桌</a>
+<label class="query"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" placeholder="搜索栏目、文件、歌曲…" aria-label="搜索文库"><kbd>/</kbd></label></div>
+{{ with $library.home.image }}
+    {{ partial "library/cover.html" (dict "image" . "class" "directory-cover") }}
+{{ end }}
+{{ with $library.home.subtitle }}<p class="intro">{{ . }}</p>{{ end }}
+<div id="results"></div>
+</section>
+</main>
+
+<dialog id="panel" aria-labelledby="heading">
+<button id="exit" aria-label="返回书桌" title="返回书桌（Esc）"><svg><use href="#cross"/></svg></button>
+<div class="paper">
+<div id="section"></div><h1 id="heading"></h1>
+<div id="content"></div>
+<section id="music" hidden>
+<div id="cassette"><div class="sticker"><b>A</b><div id="song">白狐文库 · 私人选曲</div></div>
+<div class="window"><i></i><em></em><i></i></div>
+<div class="serial">STEREO　 /　 60</div></div>
+<div class="timeline"><small id="elapsed">0:00</small><input type="range" min="0" max="1000" value="0" id="seek" aria-label="播放进度"><small id="length">0:00</small></div>
+<div class="controls">
+<button id="prev" aria-label="上一首"><svg><use href="#skip"/></svg></button>
+<button id="play" aria-label="播放"><svg><use href="#tri"/></svg></button>
+<button id="next" aria-label="下一首"><svg><use href="#skip"/></svg></button></div>
+<audio id="audio" preload="metadata"></audio>
+<p id="status" role="status"></p><div id="playlist"></div>
+<button id="add">＋　从本机收藏音乐</button><input id="picker" type="file" accept="audio/*,.flac,.m4a,.ogg,.wav" multiple hidden>
+<p class="fine">仅保存在此浏览器，清除站点数据后会移除收藏。</p>
+</section>
+</div></dialog>
+
+{{/* Each collection and its normal URL share the same published Hugo content. */}}
+{{ range slice "files" "notes" "bookmarks" "tools" "games" }}
+    {{ $key := . }}
+    {{ with $.Site.GetPage (printf "/%s" $key) }}
+        <template data-section="{{ $key }}">{{ partial "library/content.html" . }}</template>
+    {{ end }}
+{{ end }}
+<template data-section="about">
+    <article class="profile">
+        <img src="{{ $avatarURL }}" alt="" width="68" height="68">
+        {{ with $signature }}<p>{{ . }}</p>{{ end }}
+        {{ with .Site.GetPage "/about" }}
+            <div class="library-prose">{{ .Content }}</div>
+        {{ end }}
+        {{ range .Site.Menus.social }}
+            <a href="{{ .URL }}" target="_blank" rel="me noopener noreferrer">{{ .Name }} ↗</a>
+        {{ end }}
+    </article>
+</template>
+{{ range $library.portals }}
+    {{ if .image }}
+        <template data-cover="{{ .key }}">
+            {{ partial "library/cover.html" (dict "image" .image "class" "thumb") }}
+        </template>
+    {{ end }}
+{{ end }}
+
+<section id="plain" aria-label="网站导航">
+    <h1>白狐文库</h1>
+    {{ with $library.home.subtitle }}<p>{{ . }}</p>{{ end }}
+    {{ range slice "notes" "bookmarks" "files" "tools" "games" "about" }}
+        {{ with $.Site.GetPage (printf "/%s" .) }}
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ end }}
+    {{ end }}
+</section>
+</body>
+</html>
